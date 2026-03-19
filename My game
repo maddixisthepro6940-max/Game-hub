@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>🔥 Game Hub Pro</title>
+
+<style>
+body {
+  margin:0;
+  font-family: Arial;
+  background:black;
+  color:#0ff;
+  text-align:center;
+}
+
+.hidden { display:none; }
+
+button {
+  padding:10px;
+  margin:5px;
+  background:#0ff;
+  border:none;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+input {
+  padding:10px;
+  margin:5px;
+}
+
+#login {
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.box {
+  border:1px solid #0ff;
+  padding:20px;
+  box-shadow:0 0 20px #0ff;
+}
+
+.menu button {
+  display:block;
+  width:200px;
+  margin:10px auto;
+}
+
+#game {
+  margin-top:20px;
+}
+
+.cell {
+  width:80px;
+  height:80px;
+  border:1px solid #0ff;
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  font-size:30px;
+  cursor:pointer;
+}
+
+#snakeCanvas {
+  border:1px solid #0ff;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="box">
+    <h1>🔐 LOGIN</h1>
+    <input id="user" placeholder="Username">
+    <input id="pass" type="password" placeholder="Password">
+    <button onclick="login()">Enter</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main" class="hidden">
+  <h1>🎮 GAME HUB PRO</h1>
+
+  <div class="menu">
+    <button onclick="load('tictactoe')">❌⭕ Tic Tac Toe</button>
+    <button onclick="load('snake')">🐍 Snake</button>
+    <button onclick="load('shooter')">🔫 Shooter</button>
+    <button onclick="load('chat')">💬 Chat</button>
+    <button onclick="load('hack')">💻 Hacker Mode</button>
+  </div>
+
+  <div id="game"></div>
+</div>
+
+<script>
+let current="X";
+let board=["","","","","","","","",""];
+
+function login(){
+  document.getElementById("login").style.display="none";
+  document.getElementById("main").classList.remove("hidden");
+}
+
+/* LOAD SYSTEM */
+function load(game){
+  let g=document.getElementById("game");
+  g.innerHTML="";
+
+  if(game==="tictactoe") ttt(g);
+  if(game==="snake") snake(g);
+  if(game==="shooter") shooter(g);
+  if(game==="chat") chat(g);
+  if(game==="hack") hack(g);
+}
+
+/* TIC TAC TOE */
+function ttt(g){
+  board=["","","","","","","","",""];
+  current="X";
+
+  function draw(){
+    g.innerHTML="";
+    board.forEach((c,i)=>{
+      let d=document.createElement("div");
+      d.className="cell";
+      d.innerText=c;
+      d.onclick=()=>{
+        if(!board[i]){
+          board[i]=current;
+          current=current==="X"?"O":"X";
+          draw();
+        }
+      }
+      g.appendChild(d);
+    });
+  }
+  draw();
+}
+
+/* SNAKE (simple) */
+function snake(g){
+  g.innerHTML=`<canvas id="snakeCanvas" width="300" height="300"></canvas>`;
+  let c=document.getElementById("snakeCanvas");
+  let ctx=c.getContext("2d");
+
+  let x=50,y=50;
+
+  document.onkeydown=e=>{
+    if(e.key==="ArrowRight")x+=10;
+    if(e.key==="ArrowLeft")x-=10;
+    if(e.key==="ArrowUp")y-=10;
+    if(e.key==="ArrowDown")y+=10;
+
+    ctx.fillStyle="black";
+    ctx.fillRect(0,0,300,300);
+    ctx.fillStyle="#0ff";
+    ctx.fillRect(x,y,10,10);
+  }
+}
+
+/* SHOOTER */
+let score=0;
+function shooter(g){
+  g.innerHTML=`
+    <h2>Score: <span id="s">0</span></h2>
+    <button onclick="hit()">🎯 Target</button>
+  `;
+  window.hit=()=>{
+    score++;
+    document.getElementById("s").innerText=score;
+    localStorage.setItem("score",score);
+  }
+}
+
+/* CHAT (local fake multiplayer) */
+function chat(g){
+  g.innerHTML=`
+    <div id="box" style="height:200px;overflow:auto;border:1px solid #0ff;"></div>
+    <input id="m">
+    <button onclick="send()">Send</button>
+  `;
+
+  window.send=()=>{
+    let msg=document.getElementById("m").value;
+    let box=document.getElementById("box");
+    box.innerHTML+="<div>"+msg+"</div>";
+    document.getElementById("m").value="";
+  }
+}
+
+/* HACK MODE */
+function hack(g){
+  g.innerHTML=`
+    <pre>
+> connecting...
+> loading system...
+> access granted 😎
+    </pre>
+  `;
+}
+</script>
+
+</body>
+</html>
